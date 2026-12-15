@@ -1,0 +1,69 @@
+{
+  "status": "complete",
+  "updated_utc": "2026-12-15T18:24:38.900266+00:00",
+  "counts": {
+    "reviewed": 1408,
+    "current_headers_checked": 751,
+    "raw_magnitude_runs": 751,
+    "original_acompcor_gaps": 3,
+    "other_short_headers": 0,
+    "exported_without_six_confirmed_now": 0,
+    "fieldmaps_to_check": 0
+  },
+  "current_headers": {
+    "six_present": 748,
+    "absent": 657,
+    "short": 3
+  },
+  "current_fieldmaps": {
+    "linked": 751,
+    "no_magnitude_BOLD_found": 657
+  },
+  "flagged_runs": [
+    {
+      "unit": "sub-10866_ses-02_task-socialdoors_run-1",
+      "issues": [
+        "original_acompcor_gaps"
+      ],
+      "original_status": "missing_or_invalid",
+      "header": "short",
+      "warpkit_now": "linked",
+      "missing_originally": [
+        "a_comp_cor_05"
+      ],
+      "missing_now": [
+        "a_comp_cor_05"
+      ]
+    },
+    {
+      "unit": "sub-11881_ses-01_task-doors_run-1",
+      "issues": [
+        "original_acompcor_gaps"
+      ],
+      "original_status": "missing_or_invalid",
+      "header": "short",
+      "warpkit_now": "linked",
+      "missing_originally": [
+        "a_comp_cor_05"
+      ],
+      "missing_now": [
+        "a_comp_cor_05"
+      ]
+    },
+    {
+      "unit": "sub-11881_ses-01_task-socialdoors_run-1",
+      "issues": [
+        "original_acompcor_gaps"
+      ],
+      "original_status": "missing_or_invalid",
+      "header": "short",
+      "warpkit_now": "linked",
+      "missing_originally": [
+        "a_comp_cor_05"
+      ],
+      "missing_now": [
+        "a_comp_cor_05"
+      ]
+    }
+  ]
+}
