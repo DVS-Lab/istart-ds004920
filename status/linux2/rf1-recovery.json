@@ -8,7 +8,11 @@
     {
       "unit": "sub-10866_ses-02_task-socialdoors_run-1",
       "correction": "WarpKit_B0",
-      "status": "pending"
+      "status": "running",
+      "attempts": 1,
+      "stage": "fmriprep",
+      "fmriprep_log_updated_utc": "2026-12-15T20:52:29.233291+00:00",
+      "ppi_receipts": 0
     },
     {
       "unit": "sub-11881_ses-01_task-doors_run-1",
@@ -22,8 +26,8 @@
     }
   ],
   "package_verified": false,
-  "updated_utc": "2026-12-15T20:47:51.665832+00:00",
+  "updated_utc": "2026-12-15T20:48:04.362036+00:00",
   "recovery_revision": "73515254f3a84827ac2b5d91d17f1615a43a75f6",
-  "collected_utc": "2026-12-15T20:47:52.003273+00:00",
+  "collected_utc": "2026-12-15T20:52:54.422693+00:00",
   "interval_seconds": 300
 }
