@@ -21,6 +21,7 @@ from verify_chloe_recovery import SUPPLEMENT, TARGETS, correction
 
 WORK = "work/chloe-recovery-v1"
 MONITOR = "work/github-chloe-status"
+RF1_MONITOR = "work/github-rf1-recovery-status"
 INTERVAL = 300
 RF1_ID = re.compile(r"sub-[0-9]{5}_ses-0[12]_task-(?:social)?doors_run-1")
 HEADERS = {"six_present", "short", "unreadable", "absent", "ambiguous"}
@@ -103,6 +104,8 @@ def failure_kind(message):
     """Use fixed labels, including for errors that may embed command arguments."""
     for pattern, label in (
         ("smooth|blur|5.4–6.6", "smoothness_review"),
+        ("warpkit|fieldmap", "fieldmap"),
+        ("freesurfer", "freesurfer"),
         ("comp_cor|compcor|component|confound", "confounds"),
         ("syn|phasediff|gre |sdc|run summary", "distortion_correction"),
         ("fmriprep|apptainer|singularity", "preprocessing"),
@@ -143,10 +146,19 @@ def attempt_progress(unit):
     return result
 
 
-def recovery(root):
-    work = root / WORK
+def recovery(root, rf1=False):
+    if rf1:
+        import verify_rf1_recovery as spec
+        work, supplement, study = root / spec.WORK, spec.SUPPLEMENT, "rf1"
+        expected = spec.COUNTS
+        targets = [(spec.stem(*t), spec.stem(*t), spec.CORRECTION) for t in spec.TARGETS]
+    else:
+        work, supplement, study = root / WORK, SUPPLEMENT, "istart"
+        expected = dict(runs=8, maps=448, cope_maps=224, zstat_maps=224, mriqc_available=8)
+        targets = [(f"sub-{sub}_task-{task}_run-1", f"sub-{sub} {task}", correction(sub))
+                   for sub, task in TARGETS]
     statefile = work / "state.json"
-    if statefile.is_symlink():
+    if work.is_symlink() or statefile.is_symlink():
         raise ValueError("Unexpected recovery state link")
     state = read_json(statefile, {})
     active = held(work / "worker.lock")
@@ -154,10 +166,9 @@ def recovery(root):
     if status not in ("running", "checking package", "incomplete", "verified", "waiting"):
         status = "unknown"
     runs = []
-    for sub, task in TARGETS:
-        unit = f"sub-{sub}_task-{task}_run-1"
-        value = state.get("runs", {}).get(f"sub-{sub} {task}", "pending")
-        row = dict(unit=unit, correction=correction(sub))
+    for unit, label, method in targets:
+        value = state.get("runs", {}).get(label, "pending")
+        row = dict(unit=unit, correction=method)
         if value.startswith("failed:"):
             row.update(status="failed", reason=failure_kind(value))
         elif value in ("verified fits", "running", "pending"):
@@ -183,13 +194,12 @@ def recovery(root):
     if status in ("running", "checking package") and not active:
         # Check again before interpreting a lock released just after a final write.
         if read_json(statefile, {}) != state:
-            return recovery(root)
+            return recovery(root, rf1)
         report["status"] = "interrupted"
     if status == "verified":
-        marker = root / "derivatives/release-candidates" / SUPPLEMENT / "READY.json"
-        expected = dict(runs=8, maps=448, cope_maps=224, zstat_maps=224, mriqc_available=8)
+        marker = root / "derivatives/release-candidates" / supplement / "READY.json"
         ready = read_json(marker, {}) if not marker.is_symlink() else {}
-        if ready.get("package") == SUPPLEMENT and ready.get("counts", {}).get("istart") == expected:
+        if ready.get("package") == supplement and ready.get("counts", {}).get(study) == expected:
             report.update(package_verified=True, package_counts=expected)
             if not state.get("runs"):
                 # A worker rechecking an already published package has no new fits.
@@ -201,7 +211,11 @@ def recovery(root):
     return report
 
 
-def collect(root):
+def collect(root, rf1=False):
+    if rf1:
+        report = recovery(root, rf1=True)
+        report.update(collected_utc=now(), interval_seconds=INTERVAL)
+        return {"rf1-recovery.json": json.dumps(report, indent=2) + "\n"}
     work = root / WORK
     if work.is_symlink():
         raise ValueError("Unexpected recovery workspace link")
@@ -221,8 +235,8 @@ def save(folder, state):
     tmp.replace(folder / "state.json")
 
 
-def watch(root):
-    folder = root / MONITOR
+def watch(root, rf1=False):
+    folder = root / (RF1_MONITOR if rf1 else MONITOR)
     with (folder / "watch.lock").open("a") as guard:
         fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = {"pid": os.getpid(), "started": now(), "status": "watching"}
@@ -230,14 +244,18 @@ def watch(root):
         failures = 0
         while True:
             try:
-                payload = collect(root)
-                report = json.loads(payload["chloe-recovery.json"])
+                payload = collect(root, rf1)
+                report = json.loads(payload["rf1-recovery.json" if rf1 else "chloe-recovery.json"])
                 # Only stop on the snapshot that actually reached GitHub. A run
                 # finishing during a push still needs a subsequent final push.
-                commit = publish(root, payload)
+                # Independent Git index and lock. Both publishers fetch the latest
+                # main tree and retry a rejected fast-forward without forcing.
+                commit = publish(folder if rf1 else root, payload)
                 failures = 0
                 state.update(last_commit=commit, last_published=now(), last_error=None,
-                             recovery=report["status"], rf1_audit=report["rf1_audit"])
+                             recovery=report["status"])
+                if not rf1:
+                    state["rf1_audit"] = report["rf1_audit"]
                 if report["status"] not in ("running", "checking package") and not report["worker_lock_held"]:
                     state.update(status="finished")
                     save(folder, state)
@@ -253,9 +271,13 @@ def watch(root):
             time.sleep(INTERVAL)
 
 
-def start(root, previous=None):
-    folder = root / MONITOR
-    work = root / WORK
+def start(root, previous=None, rf1=False):
+    folder = root / (RF1_MONITOR if rf1 else MONITOR)
+    if rf1:
+        import verify_rf1_recovery as spec
+        work = root / spec.WORK
+    else:
+        work = root / WORK
     if folder.is_symlink() or work.is_symlink():
         raise ValueError("Unexpected workspace link")
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -273,9 +295,11 @@ def start(root, previous=None):
                 if previous is None or subprocess.check_output(
                         ["git", "hash-object", str(statefile)], text=True).strip() != previous:
                     break
-                if (root / "derivatives/release-candidates" / SUPPLEMENT / "READY.json").is_file():
+                if not rf1 and (root / "derivatives/release-candidates" / SUPPLEMENT / "READY.json").is_file():
                     break
-            if not (work / "rf1_summary.json").is_file():
+            if rf1 and previous is None:
+                raise ValueError("Launch RF1 recovery first.")
+            if not rf1 and not (work / "rf1_summary.json").is_file():
                 raise ValueError("No audit or recovery yet. Start recovery first.")
             time.sleep(0.5)
         else:
@@ -284,7 +308,7 @@ def start(root, previous=None):
         log = folder / "publisher.log"
         with log.open("a") as stream:
             child = subprocess.Popen([sys.executable, "-u", str(Path(__file__).resolve()), "watch",
-                                      "--root", str(root)], start_new_session=True,
+                                      "--root", str(root), *(["--rf1"] if rf1 else [])], start_new_session=True,
                                      stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT)
         for _ in range(100):
             if held(folder / "watch.lock") or child.poll() is not None:
@@ -300,20 +324,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("start", "watch", "status", "preview"))
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--rf1", action="store_true", help="Watch the separate three-run RF1 recovery")
     parser.add_argument("--previous", help=argparse.SUPPRESS)
     args = parser.parse_args()
     root = args.root.resolve()
-    folder = root / MONITOR
+    folder = root / (RF1_MONITOR if args.rf1 else MONITOR)
     if args.action == "status":
         state = read_json(folder / "state.json", {})
         print(json.dumps(dict(state, active=held(folder / "watch.lock")), indent=2))
     elif args.action == "preview":
-        for name, text in collect(root).items():
+        for name, text in collect(root, args.rf1).items():
             print(name, text)
     elif args.action == "start":
-        return start(root, args.previous)
+        return start(root, args.previous, args.rf1)
     else:
-        return watch(root)
+        return watch(root, args.rf1)
     return 0
 
 

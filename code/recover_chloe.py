@@ -265,6 +265,14 @@ def prepare_run(c, attempt, sub, task, stem, event, sources):
     values, columns = six_components(conf, nvol)
     evs, ignored = inputs.events(event, nvol * 1.75)
     excluded, policies = policy(c, sub, task)
+    save_activation(c, attempt, sub, task, stem, event, sources, desc, report, applied, bold, mask,
+                    conf, image, values, columns, evs, ignored, excluded, policies)
+
+
+def save_activation(c, attempt, sub, task, stem, event, sources, desc, report, applied, bold, mask,
+                    conf, image, values, columns, evs, ignored, excluded, policies, *,
+                    dataset="istart", session="", tr=1.75, method=None, supplement=SUPPLEMENT):
+    nvol = int(image.shape[3])
     private = attempt / "activation"
     folder = private / "inputs"
     folder.mkdir(parents=True)
@@ -274,9 +282,9 @@ def prepare_run(c, attempt, sub, task, stem, event, sources):
     for kind, data in evs.items():
         ev_paths[kind] = str(folder / (kind + ".txt"))
         np.savetxt(ev_paths[kind], np.array(data).reshape(-1, 3), delimiter="\t", fmt="%.17g")
-    job = dict(dataset="istart", subject=sub, session="", task=task, run="1", stem=stem, unit="istart_" + stem,
-               tr=1.75, nvol=nvol, spatial_voxels=int(np.prod(image.shape[:3])),
-               correction=correction(sub), reported_sdc=applied, events_source="published_BIDS",
+    job = dict(dataset=dataset, subject=sub, session=session, task=task, run="1", stem=stem, unit=dataset + "_" + stem,
+               tr=tr, nvol=nvol, spatial_voxels=int(np.prod(image.shape[:3])),
+               correction=method or correction(sub), reported_sdc=applied, events_source="published_BIDS",
                bold=str(bold), mask=str(mask), source_confounds=str(conf), events=str(event),
                spatial=str(attempt / "spatial"), output=str(attempt / "fits" / (stem + "_model-1_type-act.feat")),
                confounds=str(nuisance), evs=ev_paths, missed=bool(evs["decision-missed"]),
@@ -288,12 +296,12 @@ def prepare_run(c, attempt, sub, task, stem, event, sources):
         conf.with_suffix(".json"), desc, report)] + [stamp(c["reference"], full=True)]
     plan = dict(schema=1, created=now(), variant=VARIANT, config=c, sources=sources,
                 source_exclusions=excluded, tools=inputs.tools_snapshot(TOOLS), pilot=[], jobs=[job],
-                recovery=SUPPLEMENT, qc_used_for_selection=False, scientific_inclusion_assigned=False)
+                recovery=supplement, qc_used_for_selection=False, scientific_inclusion_assigned=False)
     write_json(private / "plan.json", plan, exclusive=True)
     (private / "plan.sha256").write_text(sha(private / "plan.json") + "\n")
 
 
-def fits(attempt, sub, task, execute=False):
+def fits(attempt, sub, task, execute=False, *, dataset="istart", session="", method=None, supplement=SUPPLEMENT):
     """Only newly built plans can start jobs. Reuse requires full receipt checks."""
     jobs = []
     for name in ("activation", "ppi"):
@@ -302,12 +310,12 @@ def fits(attempt, sub, task, execute=False):
             ppi.prepare(attempt / "activation", private, seeds=list(handoff.SEEDS))
         plan = inputs.load_plan(private)
         digest = sha(private / "plan.json")
-        require(plan.get("recovery") == SUPPLEMENT, "Expected a recovery plan")
+        require(plan.get("recovery") == supplement, "Expected a recovery plan")
         expected = list(handoff.SEEDS) if name == "ppi" else [None]
         require([j.get("seed") for j in plan["jobs"]] == expected, "Model set mismatch")
         for job in plan["jobs"]:
-            require(job["dataset"] == "istart" and key(job) == (sub, "", task, "1")
-                    and job["correction"] == correction(sub), "Recovery run mismatch")
+            require(job["dataset"] == dataset and key(job) == (sub, session, task, "1")
+                    and job["correction"] == (method or correction(sub)), "Recovery run mismatch")
             for field in ("spatial", "output", "bold", "source_confounds", "mask", "confounds", "phys"):
                 if field in job:
                     require(Path(job[field]).resolve().is_relative_to(attempt.resolve()), "Unsafe recovery path")
@@ -366,17 +374,26 @@ def quality_row(c, job):
 
 
 def assemble(c, results, baseline_stamps):
-    _, primary, dest = paths(c)
     require(results.keys() == TARGETS.keys(), "Incomplete recovery. No package published.")
+    package_runs(c, results.values(), baseline_stamps, paths(c), "istart", quality_row,
+                 "iSTART eight-run recovery supplement", "CHLOE_RECOVERY_README.txt",
+                 "verify_chloe_recovery.py", SUPPLEMENT, check)
+
+
+def package_runs(c, groups, baseline_stamps, locations, dataset, qc, title, guide, verifier, supplement, validate):
+    _, primary, dest = locations
     verify(baseline_stamps)
-    staging = Path(tempfile.mkdtemp(prefix=".chloe-recovery-", dir=dest.parent))
-    study = staging / "istart"
-    source = primary / "istart"
+    staging = Path(tempfile.mkdtemp(prefix="." + supplement + "-", dir=dest.parent))
+    study = staging / dataset
+    source = primary / dataset
     quality, maps, availability = [], [], []
-    for (sub, task), jobs in results.items():
+    for jobs in groups:
         activation = jobs[0][0]
-        quality.append(quality_row(c, activation))
+        sub, session, task, run = key(activation)
+        require(activation["dataset"] == dataset, "Mixed study export")
+        quality.append(qc(c, activation))
         for job, plan_hash in jobs:
+            require(job["dataset"] == dataset and key(job) == key(activation), "Mixed run export")
             _, records = handoff.copy_fit(job, plan_hash, export_root=staging)
             maps.extend(records)
         rel = handoff.relative(activation, 1)
@@ -385,14 +402,14 @@ def assemble(c, results, baseline_stamps):
         frozen = next(r for r in rec["products"] if r["path"] == str(mask))
         name = activation["stem"] + "_space-MNI152NLin6Asym_desc-brain_mask.nii.gz"
         handoff.copy_checked(mask, study / rel.parent / name, frozen["sha256"])
-        availability.append(dict(subject=sub, session="", task=task, run=1, status="recovered",
+        availability.append(dict(subject=sub, session=session, task=task, run=run, status="recovered",
                                  reason="originally_missing_GRE" if sub == "3186" else "originally_fewer_than_six_components",
                                  correction=activation["correction"]))
     table(study / "maps.tsv", sorted(maps, key=lambda r: r["file"]))
     table(study / "run_quality.tsv", quality)
     table(study / "mriqc_metrics.tsv", quality, fields=["participant_id", "session", "task", "run",
                                                        "mriqc_status", *QC_FIELDS])
-    table(study / "participants.tsv", [{"participant_id": "sub-" + s} for s in sorted({s for s, _ in TARGETS})])
+    table(study / "participants.tsv", [{"participant_id": p} for p in sorted({r["participant_id"] for r in quality})])
     table(study / "run_availability.tsv", availability)
     checks = index_table(source / "checksums.tsv", lambda r: r["file"])
     seeds = {r["seed"]: r["sha256"] for r in read(Path(c["istart_root"]) / "masks/seed_manifest.json")["seeds"]}
@@ -403,22 +420,22 @@ def assemble(c, results, baseline_stamps):
             require(meta["SeedMaskSHA256"] == seeds[meta["Seed"]], "Seed differs from original release")
     handoff.copy_checked(source / "run_quality.json", study / "run_quality.json", checks["run_quality.json"]["sha256"])
     description = read(original_table(source, "dataset_description.json"))
-    description.update(Name="iSTART eight-run recovery supplement", RecoveryMethods="See run_quality.tsv and README")
+    description.update(Name=title, RecoveryMethods="See run_quality.tsv and README")
     write_json(study / "dataset_description.json", description)
-    shutil.copyfile(ROOT / "docs/CHLOE_RECOVERY_README.txt", staging / "README.txt")
+    shutil.copyfile(ROOT / "docs" / guide, staging / "README.txt")
     shutil.copyfile(staging / "README.txt", study / "README")
-    shutil.copyfile(ROOT / "code/verify_chloe_recovery.py", staging / "VERIFY_PACKAGE.py")
+    shutil.copyfile(ROOT / "code" / verifier, staging / "VERIFY_PACKAGE.py")
     shutil.copyfile(ROOT / "code/verify_chloe_package.py", staging / "verify_chloe_package.py")
     table(study / "checksums.tsv", [dict(file=str(p.relative_to(study)), sha256=sha(p), bytes=p.stat().st_size)
                                    for p in sorted(study.rglob("*")) if p.is_file()])
     counts = dict(runs=len(quality), maps=len(maps), mriqc_available=len(quality),
                   cope_maps=sum(r["statistic"] == "cope" for r in maps),
                   zstat_maps=sum(r["statistic"] == "zstat" for r in maps))
-    write_json(staging / "READY.json", dict(created=now(), package=SUPPLEMENT, counts={"istart": counts},
+    write_json(staging / "READY.json", dict(created=now(), package=supplement, counts={dataset: counts},
                files={p.name: sha(p) for p in staging.iterdir() if p.is_file()},
                manifest_sha256=sha(study / "checksums.tsv"), parent_ready_sha256=baseline_stamps[0]["sha256"],
                scientific_inclusion_assigned=False, visual_qc="pending"), exclusive=True)
-    check(staging)
+    validate(staging)
     verify(baseline_stamps)
     require(not dest.exists() and not dest.is_symlink(), "Existing supplement preserved")
     staging.rename(dest)

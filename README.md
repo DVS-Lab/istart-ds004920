@@ -14,6 +14,10 @@ The [completed export record](status/linux2/status.json) reports **47,096 effect
 
 The [Linux2 recovery guide](docs/CHLOE_RECOVERY.md) covers eight additional iSTART runs, a read-only RF1 audit and how to publish progress. After the first Linux2 push, see the [latest recovery status](status/linux2/chloe-recovery.json) and [RF1 audit findings](status/linux2/rf1-audit.json). The original release stays in place. The [supplement guide](docs/CHLOE_RECOVERY_README.txt) explains how to verify the separate folder and which runs used fieldmap-less correction.
 
+## Separate RF1/SRA recovery
+
+Use the [RF1 Linux2 launch guide](docs/RF1_RECOVERY.md) for the three runs flagged by the audit. Follow [RF1 progress](status/linux2/rf1-recovery.json) after its first push. The [RF1 supplement guide](docs/RF1_RECOVERY_README.txt) explains the separate package, checks and visit labels.
+
 ## Processing and reproducibility notes
 
 The completed preprocessing and first-level workflow is documented in [PROCESSING_HANDOFF.txt](docs/PROCESSING_HANDOFF.txt), [TONIGHT.md](docs/TONIGHT.md), and [L1_NEXT.txt](docs/L1_NEXT.txt). These are processing instructions for maintainers. Recipients only need the staged package and the guide above.
