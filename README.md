@@ -12,7 +12,7 @@ The [completed export record](status/linux2/status.json) reports **47,096 effect
 
 ## Separate iSTART recovery
 
-The [Linux2 recovery guide](docs/CHLOE_RECOVERY.md) covers eight additional iSTART runs and a read-only RF1 audit. The original release stays in place. The [supplement guide](docs/CHLOE_RECOVERY_README.txt) explains how to verify the separate folder and which runs used fieldmap-less correction. Check the Linux2 recovery status before assuming the supplement is available.
+The [Linux2 recovery guide](docs/CHLOE_RECOVERY.md) covers eight additional iSTART runs, a read-only RF1 audit and how to publish progress. After the first Linux2 push, see the [latest recovery status](status/linux2/chloe-recovery.json) and [RF1 audit findings](status/linux2/rf1-audit.json). The original release stays in place. The [supplement guide](docs/CHLOE_RECOVERY_README.txt) explains how to verify the separate folder and which runs used fieldmap-less correction.
 
 ## Processing and reproducibility notes
 

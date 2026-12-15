@@ -2,19 +2,34 @@
 
 Use this only for the eight additional iSTART task runs. Monetary is `doors` for 1240, 3186, 3210 and 3223. Social is `socialdoors` for 1300, 3186, 3218 and 3223. Keep the original 841-run folder intact. The RF1 check only reads the original RF1 release and upstream data.
 
-## Start on Linux2
+## Publish progress from Linux2
 
-Paste this block into a terminal. It downloads the code to Git and extracts a separate copy under `work/`. The existing checkout, processing plans and derivatives stay in place. The launcher records the selected commit so a later retry can use the same code.
+If recovery is already running or has finished, paste this block into the Linux2 terminal. The default `start` action attaches a detached publisher without starting or retrying any analysis. It also works with the original `dda09dc` worker. **For a new recovery**, change the last word from `start` to `launch` to run the RF1 audit, start recovery and publish progress together.
 
 ```bash
 cd /ZPOOL/data/projects/istart-ds004920 &&
 git fetch origin main &&
 revision=$(git rev-parse FETCH_HEAD) &&
-git show "$revision:code/start_chloe_recovery.sh" > work/start_chloe_recovery.sh &&
-bash work/start_chloe_recovery.sh "$revision"
+git show "$revision:code/monitor_chloe_recovery.sh" > work/monitor_chloe_recovery.sh &&
+bash work/monitor_chloe_recovery.sh "$revision" start
 ```
 
-The RF1 audit prints first. Wait for the recovery process ID before disconnecting. The worker runs one task at a time, each with four processes, two OpenMP threads and no explicit memory limit. Use the original L1 virtual environment. The worker uses a private copy of the TemplateFlow cache. SyN may require additional templates.
+Wait for the publisher process ID before disconnecting. The first push runs immediately. Every five minutes while recovery is active, the publisher updates two files on the public main branch. It publishes a final snapshot when the worker finishes, fails or stops. A worker that already finished needs only one push.
+
+- [rf1-audit.json](../status/linux2/rf1-audit.json) reports counts and all flagged run IDs, with the affected components and WarpKit check categories. The files appear after the first successful push.
+- [chloe-recovery.json](../status/linux2/chloe-recovery.json) reports the eight task runs, the current processing stage, PPI receipt counts, failure categories, and package verification. Check `collected_utc` for freshness. An older timestamp can mean publication stopped. Only `package_verified: true` indicates a verified worker result with the expected release counts.
+
+The two reports use the existing isolated Git publisher. They leave the original processing snapshot in place. Raw logs, command arguments, paths, participant QA values, images and the full local RF1 table stay on Linux2. Use `preview` instead of `start` to see the exact fields locally without a push.
+
+The publisher has its own log and lock. To check it, run the following commands. The publisher stops after three consecutive failures. After resolving the problem, repeat the first block with `start`. A Git failure leaves analysis running.
+
+```bash
+cd /ZPOOL/data/projects/istart-ds004920 &&
+cat work/github-chloe-status/state.json &&
+tail -n 10 work/github-chloe-status/publisher.log
+```
+
+The launcher extracts code into separate directories under `work/`. The recovery worker keeps its original code revision on retries. It runs one task at a time with four processes, two OpenMP threads, no explicit memory limit and a private copy of the TemplateFlow cache. SyN may require additional templates.
 
 ## Check progress
 
@@ -33,10 +48,10 @@ Look for `incomplete` and the failed run in the status. Inspect the controller l
 ```bash
 cd /ZPOOL/data/projects/istart-ds004920 &&
 revision=$(cat work/chloe-recovery-v1/REVISION) &&
-bash work/start_chloe_recovery.sh "$revision" status
+.venv/bin/python "work/chloe-recovery-code-$revision/code/recover_chloe.py" status
 ```
 
-For a retry replace `status` with `launch`. For just the full RF1 check use `audit`.
+For a retry with GitHub progress, use the first block with `launch`. For just the full RF1 check, replace `status` in the last command with `audit` and run the publisher with `start` to refresh GitHub.
 
 ## Verify before sharing
 

@@ -272,7 +272,8 @@ def publish(root, payload, remote=REMOTE):
             raise RuntimeError("Status repository remote differs; existing object store preserved")
         blobs = []
         for filename, content in sorted(payload.items()):
-            if filename not in ("README.txt", "status.json", "log-tails.txt"):
+            if filename not in ("README.txt", "status.json", "log-tails.txt",
+                                "chloe-recovery.json", "rf1-audit.json"):
                 raise ValueError("File outside the status publication allowlist")
             blob = git(repo, ["hash-object", "-w", "--stdin"], content)
             blobs.append((filename, blob))
