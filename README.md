@@ -10,6 +10,10 @@ The final package is staged on Linux2 at:
 
 The [completed export record](status/linux2/status.json) reports **47,096 effect and Z maps** and MRIQC summaries for **all 841 exported task runs**. The package also includes one brain mask per run. This Git repository tracks code, instructions, templates, reviewed seed/reference files, and processing status. The study images and run-level tables are in the staged Linux2 folder. The maintainer [handoff notes](docs/CHLOE_HANDOFF.txt) show how to add the recipient guide and verifier to the existing folder before copying it.
 
+## Separate iSTART recovery
+
+The [Linux2 recovery guide](docs/CHLOE_RECOVERY.md) covers eight additional iSTART runs and a read-only RF1 audit. The original release stays in place. The [supplement guide](docs/CHLOE_RECOVERY_README.txt) explains how to verify the separate folder and which runs used fieldmap-less correction. Check the Linux2 recovery status before assuming the supplement is available.
+
 ## Processing and reproducibility notes
 
 The completed preprocessing and first-level workflow is documented in [PROCESSING_HANDOFF.txt](docs/PROCESSING_HANDOFF.txt), [TONIGHT.md](docs/TONIGHT.md), and [L1_NEXT.txt](docs/L1_NEXT.txt). These are processing instructions for maintainers. Recipients only need the staged package and the guide above.

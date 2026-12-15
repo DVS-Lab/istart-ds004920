@@ -180,14 +180,14 @@ def mriqc_index(environment):
     return records
 
 
-def qc_run(job, candidates):
+def qc_run(job, candidates, *, cache_dir=None):
     spatial = Path(job['spatial'])
     receipt = json.loads((spatial / 'receipt.json').read_text())
     source = Path(receipt['seed_input']['path'])
     mask = spatial / 'mask.nii.gz'
     signature = {'recipe': RECIPE, 'bold': receipt['seed_input'], 'mask': stamp(mask, full=True),
                  'confounds': stamp(job['source_confounds'], full=True)}
-    cache = work() / 'qc-cache' / (job['unit'] + '.json')
+    cache = (cache_dir if cache_dir is not None else work() / 'qc-cache') / (job['unit'] + '.json')
     verify([receipt['seed_input']])
     if cache.exists() and json.loads(cache.read_text()).get('signature') == signature:
         row = json.loads(cache.read_text())['row']
@@ -214,7 +214,7 @@ def qc_run(job, candidates):
     return row
 
 
-def copy_fit(job, plan_hash):
+def copy_fit(job, plan_hash, *, export_root=None):
     receipt = json.loads((Path(job['output']) / 'harmonized_success.json').read_text())
     if receipt['unit'] != job['unit'] or receipt['plan_sha256'] != plan_hash:
         raise ValueError('Fit receipt belongs to another frozen plan')
@@ -228,7 +228,8 @@ def copy_fit(job, plan_hash):
             if any(stamp(src, full=False)[k] != frozen[k] for k in ('path', 'size', 'mtime_ns')):
                 raise ValueError(f'Statistical map metadata changed: {src}')
             rel = relative(job, contrast, statistic)
-            copy_checked(src, destination() / job['dataset'] / rel, frozen['sha256'])
+            root = export_root if export_root is not None else destination()
+            copy_checked(src, root / job['dataset'] / rel, frozen['sha256'])
             rows.append({'participant_id': 'sub-' + job['subject'], 'session': job['session'] or 'n/a',
                          'task': job['task'], 'run': job['run'], 'model': job.get('model', 'activation'),
                          'seed': job.get('seed', 'n/a'), 'contrast': CONTRASTS[contrast], 'statistic': statistic,
