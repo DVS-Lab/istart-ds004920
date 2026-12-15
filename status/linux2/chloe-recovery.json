@@ -20,8 +20,8 @@
       "correction": "GRE_phasediff",
       "status": "running",
       "attempts": 1,
-      "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-15T22:33:57.895522+00:00",
+      "stage": "spatial",
+      "fmriprep_log_updated_utc": "2026-12-15T22:40:26.827697+00:00",
       "ppi_receipts": 0
     },
     {
@@ -53,7 +53,7 @@
   "package_verified": false,
   "updated_utc": "2026-12-15T21:32:00.730808+00:00",
   "recovery_revision": "439e623f34673e67fa172126cd344140b7ae8efc",
-  "collected_utc": "2026-12-15T22:36:26.319465+00:00",
+  "collected_utc": "2026-12-15T22:41:28.401011+00:00",
   "rf1_audit": "complete",
   "interval_seconds": 300
 }
