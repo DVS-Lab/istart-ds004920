@@ -1,0 +1,26 @@
+{
+  "collected_utc": "2026-12-16T01:35:55.950277+00:00",
+  "runs": [
+    {
+      "study": "istart",
+      "unit": "sub-3223_task-socialdoors_run-1",
+      "status": "running"
+    },
+    {
+      "study": "istart",
+      "unit": "sub-3186_task-doors_run-1",
+      "status": "running"
+    },
+    {
+      "study": "istart",
+      "unit": "sub-3186_task-socialdoors_run-1",
+      "status": "running"
+    },
+    {
+      "study": "rf1",
+      "unit": "sub-11881_ses-01_task-socialdoors_run-1",
+      "status": "running"
+    }
+  ],
+  "revision": "47a1327336e05fe77c102716902911743ada66ea"
+}
