@@ -17,7 +17,7 @@
       "attempts": 1,
       "stage": "ppi",
       "fmriprep_log_updated_utc": "2026-12-16T02:28:40.717510+00:00",
-      "ppi_receipts": 2
+      "ppi_receipts": 4
     },
     {
       "unit": "sub-11881_ses-01_task-socialdoors_run-1",
@@ -28,6 +28,6 @@
   "package_verified": false,
   "updated_utc": "2026-12-16T00:47:11.227273+00:00",
   "recovery_revision": "73515254f3a84827ac2b5d91d17f1615a43a75f6",
-  "collected_utc": "2026-12-16T02:40:05.127980+00:00",
+  "collected_utc": "2026-12-16T02:45:07.158483+00:00",
   "interval_seconds": 300
 }
