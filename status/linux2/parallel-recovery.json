@@ -1,25 +1,41 @@
 {
-  "collected_utc": "2026-12-16T01:35:55.950277+00:00",
+  "collected_utc": "2026-12-16T01:40:58.183108+00:00",
   "runs": [
     {
       "study": "istart",
       "unit": "sub-3223_task-socialdoors_run-1",
-      "status": "running"
+      "status": "running",
+      "attempts": 1,
+      "stage": "fmriprep",
+      "fmriprep_log_updated_utc": "2026-12-16T01:40:57.549857+00:00",
+      "ppi_receipts": 0
     },
     {
       "study": "istart",
       "unit": "sub-3186_task-doors_run-1",
-      "status": "running"
+      "status": "running",
+      "attempts": 1,
+      "stage": "fmriprep",
+      "fmriprep_log_updated_utc": "2026-12-16T01:40:57.557857+00:00",
+      "ppi_receipts": 0
     },
     {
       "study": "istart",
       "unit": "sub-3186_task-socialdoors_run-1",
-      "status": "running"
+      "status": "running",
+      "attempts": 1,
+      "stage": "fmriprep",
+      "fmriprep_log_updated_utc": "2026-12-16T01:40:57.764860+00:00",
+      "ppi_receipts": 0
     },
     {
       "study": "rf1",
       "unit": "sub-11881_ses-01_task-socialdoors_run-1",
-      "status": "running"
+      "status": "running",
+      "attempts": 1,
+      "stage": "fmriprep",
+      "fmriprep_log_updated_utc": "2026-12-16T01:40:25.365343+00:00",
+      "ppi_receipts": 0
     }
   ],
   "revision": "47a1327336e05fe77c102716902911743ada66ea"
