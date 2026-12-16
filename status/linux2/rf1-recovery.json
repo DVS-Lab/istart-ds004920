@@ -15,7 +15,7 @@
       "correction": "WarpKit_B0",
       "status": "running",
       "attempts": 1,
-      "stage": "spatial",
+      "stage": "ppi",
       "fmriprep_log_updated_utc": "2026-12-16T02:28:40.717510+00:00",
       "ppi_receipts": 0
     },
@@ -28,6 +28,6 @@
   "package_verified": false,
   "updated_utc": "2026-12-16T00:47:11.227273+00:00",
   "recovery_revision": "73515254f3a84827ac2b5d91d17f1615a43a75f6",
-  "collected_utc": "2026-12-16T02:30:00.035121+00:00",
+  "collected_utc": "2026-12-16T02:35:02.192803+00:00",
   "interval_seconds": 300
 }
