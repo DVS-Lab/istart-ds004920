@@ -1,5 +1,5 @@
 {
-  "collected_utc": "2026-12-16T01:40:58.183108+00:00",
+  "collected_utc": "2026-12-16T01:46:00.152209+00:00",
   "runs": [
     {
       "study": "istart",
@@ -7,7 +7,7 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T01:40:57.549857+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T01:44:25.292171+00:00",
       "ppi_receipts": 0
     },
     {
@@ -16,7 +16,7 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T01:40:57.557857+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T01:42:56.381752+00:00",
       "ppi_receipts": 0
     },
     {
@@ -25,7 +25,7 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T01:40:57.764860+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T01:42:53.881712+00:00",
       "ppi_receipts": 0
     },
     {
@@ -34,7 +34,7 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T01:40:25.365343+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T01:45:37.375320+00:00",
       "ppi_receipts": 0
     }
   ],
