@@ -31,7 +31,7 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T00:50:55.921871+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T01:07:21.111580+00:00",
       "ppi_receipts": 0
     },
     {
@@ -53,7 +53,7 @@
   "package_verified": false,
   "updated_utc": "2026-12-16T00:45:29.860646+00:00",
   "recovery_revision": "439e623f34673e67fa172126cd344140b7ae8efc",
-  "collected_utc": "2026-12-16T01:02:23.321994+00:00",
+  "collected_utc": "2026-12-16T01:07:25.362043+00:00",
   "rf1_audit": "complete",
   "interval_seconds": 300
 }
