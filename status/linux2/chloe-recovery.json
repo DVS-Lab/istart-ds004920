@@ -27,7 +27,7 @@
       "attempts": 1,
       "stage": "ppi",
       "fmriprep_log_updated_utc": "2026-12-16T00:18:36.371908+00:00",
-      "ppi_receipts": 3
+      "ppi_receipts": 5
     },
     {
       "unit": "sub-3223_task-doors_run-1",
@@ -53,7 +53,7 @@
   "package_verified": false,
   "updated_utc": "2026-12-15T23:05:53.941794+00:00",
   "recovery_revision": "439e623f34673e67fa172126cd344140b7ae8efc",
-  "collected_utc": "2026-12-16T00:37:13.267109+00:00",
+  "collected_utc": "2026-12-16T00:42:15.221819+00:00",
   "rf1_audit": "complete",
   "interval_seconds": 300
 }
