@@ -22,12 +22,12 @@
       "attempts": 1,
       "stage": "ppi",
       "fmriprep_log_updated_utc": "2026-12-16T04:30:42.029449+00:00",
-      "ppi_receipts": 0
+      "ppi_receipts": 2
     }
   ],
   "package_verified": false,
   "updated_utc": "2026-12-16T02:47:38.031643+00:00",
   "recovery_revision": "73515254f3a84827ac2b5d91d17f1615a43a75f6",
-  "collected_utc": "2026-12-16T04:35:48.289727+00:00",
+  "collected_utc": "2026-12-16T04:40:49.936018+00:00",
   "interval_seconds": 300
 }
