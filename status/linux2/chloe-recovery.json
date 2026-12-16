@@ -1,8 +1,8 @@
 {
-  "status": "running",
-  "worker_lock_held": true,
+  "status": "verified",
+  "worker_lock_held": false,
   "planned": 8,
-  "verified_fits_runs": 5,
+  "verified_fits_runs": 8,
   "failed_runs": 0,
   "runs": [
     {
@@ -33,27 +33,30 @@
     {
       "unit": "sub-3223_task-socialdoors_run-1",
       "correction": "GRE_phasediff",
-      "status": "running",
-      "attempts": 1,
-      "stage": "ppi",
-      "fmriprep_log_updated_utc": "2026-12-16T03:48:55.193431+00:00",
-      "ppi_receipts": 5
+      "status": "verified fits"
     },
     {
       "unit": "sub-3186_task-doors_run-1",
       "correction": "fieldmapless_SyN",
-      "status": "pending"
+      "status": "verified fits"
     },
     {
       "unit": "sub-3186_task-socialdoors_run-1",
       "correction": "fieldmapless_SyN",
-      "status": "pending"
+      "status": "verified fits"
     }
   ],
-  "package_verified": false,
-  "updated_utc": "2026-12-16T02:30:50.439579+00:00",
+  "package_verified": true,
+  "updated_utc": "2026-12-16T04:19:37.143880+00:00",
   "recovery_revision": "439e623f34673e67fa172126cd344140b7ae8efc",
-  "collected_utc": "2026-12-16T04:18:43.285564+00:00",
+  "package_counts": {
+    "runs": 8,
+    "maps": 448,
+    "cope_maps": 224,
+    "zstat_maps": 224,
+    "mriqc_available": 8
+  },
+  "collected_utc": "2026-12-16T04:23:45.064221+00:00",
   "rf1_audit": "complete",
   "interval_seconds": 300
 }
