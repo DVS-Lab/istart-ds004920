@@ -1,5 +1,5 @@
 {
-  "collected_utc": "2026-12-16T02:46:27.274998+00:00",
+  "collected_utc": "2026-12-16T02:51:28.883350+00:00",
   "runs": [
     {
       "study": "istart",
@@ -7,7 +7,7 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T02:46:26.894509+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T02:46:42.733761+00:00",
       "ppi_receipts": 0
     },
     {
@@ -34,7 +34,7 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T02:46:26.587504+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T02:50:27.417343+00:00",
       "ppi_receipts": 0
     }
   ],
