@@ -1,5 +1,5 @@
 {
-  "collected_utc": "2026-12-16T03:46:48.912623+00:00",
+  "collected_utc": "2026-12-16T03:51:50.991791+00:00",
   "runs": [
     {
       "study": "istart",
@@ -11,8 +11,8 @@
       "unit": "sub-3186_task-doors_run-1",
       "status": "running",
       "attempts": 1,
-      "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T02:53:21.746123+00:00",
+      "stage": "spatial",
+      "fmriprep_log_updated_utc": "2026-12-16T03:51:17.475543+00:00",
       "ppi_receipts": 0
     },
     {
@@ -22,7 +22,7 @@
       "attempts": 1,
       "stage": "ppi",
       "fmriprep_log_updated_utc": "2026-12-16T03:36:42.129060+00:00",
-      "ppi_receipts": 0
+      "ppi_receipts": 4
     },
     {
       "study": "rf1",
