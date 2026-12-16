@@ -1,12 +1,12 @@
 {
-  "collected_utc": "2026-12-16T03:01:32.294806+00:00",
+  "collected_utc": "2026-12-16T03:06:34.144814+00:00",
   "runs": [
     {
       "study": "istart",
       "unit": "sub-3223_task-socialdoors_run-1",
       "status": "running",
       "attempts": 1,
-      "stage": "activation",
+      "stage": "ppi",
       "fmriprep_log_updated_utc": "2026-12-16T02:54:15.754984+00:00",
       "ppi_receipts": 0
     },
