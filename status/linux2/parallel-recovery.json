@@ -1,5 +1,5 @@
 {
-  "collected_utc": "2026-12-16T01:46:00.152209+00:00",
+  "collected_utc": "2026-12-16T01:51:01.756087+00:00",
   "runs": [
     {
       "study": "istart",
@@ -34,7 +34,7 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T01:45:37.375320+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T01:50:43.681205+00:00",
       "ppi_receipts": 0
     }
   ],
