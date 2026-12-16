@@ -10,9 +10,9 @@
       "correction": "WarpKit_B0",
       "status": "running",
       "attempts": 1,
-      "stage": "activation",
+      "stage": "ppi",
       "fmriprep_log_updated_utc": "2026-12-16T00:30:52.283617+00:00",
-      "ppi_receipts": 0
+      "ppi_receipts": 2
     },
     {
       "unit": "sub-11881_ses-01_task-doors_run-1",
@@ -28,6 +28,6 @@
   "package_verified": false,
   "updated_utc": "2026-12-15T20:48:04.362036+00:00",
   "recovery_revision": "73515254f3a84827ac2b5d91d17f1615a43a75f6",
-  "collected_utc": "2026-12-16T00:34:17.349027+00:00",
+  "collected_utc": "2026-12-16T00:39:19.483158+00:00",
   "interval_seconds": 300
 }
