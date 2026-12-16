@@ -273,7 +273,8 @@ def publish(root, payload, remote=REMOTE):
         blobs = []
         for filename, content in sorted(payload.items()):
             if filename not in ("README.txt", "status.json", "log-tails.txt",
-                                "chloe-recovery.json", "rf1-audit.json", "rf1-recovery.json"):
+                                "chloe-recovery.json", "rf1-audit.json", "rf1-recovery.json",
+                                "parallel-recovery.json"):
                 raise ValueError("File outside the status publication allowlist")
             blob = git(repo, ["hash-object", "-w", "--stdin"], content)
             blobs.append((filename, blob))

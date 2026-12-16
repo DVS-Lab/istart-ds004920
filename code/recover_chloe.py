@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import fcntl
 import json
@@ -198,14 +199,15 @@ def container_info(c):
     return dict(runtime=runtime, image=stamp(image, full=True), licenses=str(license_dir), version=version)
 
 
-def prep_command(c, info, attempt, sub, task):
+def prep_command(c, info, attempt, sub, task, *, cache=None):
     work = paths(c)[0]
+    cache = cache or work / "templateflow"
     bids = Path(c["istart_root"]) / "bids"
     filters = attempt / "filters.json"
     write_json(filters, {"bold": {"task": [task]}}, exclusive=True)
     argv = [info["runtime"], "run", "--cleanenv", "--bind", f"{bids}:{bids}:ro",
             "--bind", f"{work}:{work}", "--bind", f"{info['licenses']}:/opts:ro",
-            "--env", f"TEMPLATEFLOW_HOME={work / 'templateflow'}", c["container"], bids,
+            "--env", f"TEMPLATEFLOW_HOME={cache}", c["container"], bids,
             attempt / "fmriprep", "participant", "--participant-label", sub, "--bids-filter-file", filters,
             "--fs-no-reconall", "--fs-license-file", "/opts/fs_license.txt",
             "--output-spaces", "MNI152NLin6Asym", "--nprocs", "4", "--omp-nthreads", "2",
@@ -301,7 +303,8 @@ def save_activation(c, attempt, sub, task, stem, event, sources, desc, report, a
     (private / "plan.sha256").write_text(sha(private / "plan.json") + "\n")
 
 
-def fits(attempt, sub, task, execute=False, *, dataset="istart", session="", method=None, supplement=SUPPLEMENT):
+def fits(attempt, sub, task, execute=False, *, dataset="istart", session="", method=None, supplement=SUPPLEMENT,
+         seed_workers=1):
     """Only newly built plans can start jobs. Reuse requires full receipt checks."""
     jobs = []
     for name in ("activation", "ppi"):
@@ -319,20 +322,27 @@ def fits(attempt, sub, task, execute=False, *, dataset="istart", session="", met
             for field in ("spatial", "output", "bold", "source_confounds", "mask", "confounds", "phys"):
                 if field in job:
                     require(Path(job[field]).resolve().is_relative_to(attempt.resolve()), "Unsafe recovery path")
+        def fit(job):
             if execute:
                 workflow.spatial(job, plan)
                 workflow.run_l1(job, plan, private, digest)
             else:
                 workflow.complete(job, plan, digest)
-            jobs.append((job, digest))
+            return job, digest
+
+        if execute and name == "ppi" and seed_workers > 1:
+            with ThreadPoolExecutor(max_workers=seed_workers) as pool:
+                jobs.extend(pool.map(fit, plan["jobs"]))
+        else:
+            jobs.extend(map(fit, plan["jobs"]))
     return jobs
 
 
-def recover(c, info, sub, task, baseline_stamps):
+def recover(c, info, sub, task, baseline_stamps, *, parallel_root=None):
     work = paths(c)[0]
     policy(c, sub, task)
     stem, event, raw = raw_inputs(c, sub, task)
-    unit = work / stem
+    unit = (parallel_root or work) / stem
     unit.mkdir(exist_ok=True)
     require(not unit.is_symlink(), "Unexpected run folder link")
     done = unit / "complete.json"
@@ -343,14 +353,14 @@ def recover(c, info, sub, task, baseline_stamps):
         verify(record["plans"])
         return fits(attempt, sub, task)
     attempt = Path(tempfile.mkdtemp(prefix="attempt-", dir=unit))
-    argv = prep_command(c, info, attempt, sub, task)
+    argv = prep_command(c, info, attempt, sub, task, cache=parallel_root / "templateflow" if parallel_root else None)
     print(f"{now()} {stem}  {attempt}", flush=True)
     command(argv, attempt / "fmriprep.log", cwd=attempt)
     verify(raw + baseline_stamps + [info["image"]])
     write_json(attempt / "preprocessing.json", dict(command=argv, container=info, completed=now(),
                snapshot=SNAPSHOT, raw=raw, correction=correction(sub)), exclusive=True)
     prepare_run(c, attempt, sub, task, stem, event, raw + baseline_stamps)
-    jobs = fits(attempt, sub, task, execute=True)
+    jobs = fits(attempt, sub, task, execute=True, seed_workers=4 if parallel_root else 1)
     write_json(done, {"attempt": attempt.name, "plans": [stamp(attempt / plan / "plan.json")
                for plan in ("activation", "ppi")]}, exclusive=True)
     return jobs

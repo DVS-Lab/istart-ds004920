@@ -158,7 +158,8 @@ def test_original_overlap_or_hold_stops_recovery(project):
         recovery.baseline(c)
 
 
-def test_full_recovery_resume_and_standalone_verifier(project, simulated_commands, monkeypatch):
+@pytest.mark.parametrize("parallel", [False, True])
+def test_full_recovery_resume_and_standalone_verifier(project, simulated_commands, monkeypatch, parallel):
     c = project
     root = Path(c["istart_root"])
     work, primary, dest = recovery.paths(c)
@@ -188,15 +189,31 @@ def test_full_recovery_resume_and_standalone_verifier(project, simulated_command
         metadata(conf)
         (folder / "figures").mkdir()
         sdc = 'FLB ("fieldmap-less", SyN-based)' if sub == "3186" else 'FMB (fieldmap-based) - phase-difference map'
-        if len(calls) == 7:
+        if (sub, task) == ("3186", "doors") and calls.count((sub, task)) == 1:
             sdc = "None"
         (folder / "figures" / (stem + "_desc-summary_bold.html")).write_text(
             f"<li>Susceptibility distortion correction: {sdc}</li>")
     monkeypatch.setattr(recovery, "command", container)
+    expected = list(recovery.TARGETS)
+    if parallel:
+        import parallel_recovery as helper
+        from harmonized.common import lock
+        target = expected.pop()
+        expected.insert(0, target)
+        unit = "sub-3186_task-socialdoors_run-1"
+        private = work / "parallel-test"
+        private.mkdir()
+        (work / "templateflow").mkdir()
+        write_json(work / "state.json", dict(status="running", runs={"sub-3223 doors": "running"}))
+        with lock(work / "worker.lock"):
+            assert helper.compute(c, "istart", unit, target, private) == "ready for worker"
+            assert not helper.eligible(c, "istart", unit)
+        assert (private / unit).resolve() == (work / unit).resolve()
+        assert not (work / unit).is_symlink()
     with pytest.raises(ValueError, match="Incomplete recovery"):
         recovery.worker(c)
     status = recovery.read(work / "state.json")
-    assert list(recovery.TARGETS) == calls and not dest.exists()
+    assert expected == calls and not dest.exists()
     assert "fieldmapless_SyN" in status["runs"]["sub-3186 doors"]
     assert list(status["runs"].values()).count("verified fits") == 7, status
     recovery.worker(c)

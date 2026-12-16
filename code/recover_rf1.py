@@ -170,7 +170,8 @@ def stage(c, attempt, target):
     return attempt / "bids" / event.relative_to(bids)
 
 
-def prep_command(c, info, attempt, sub):
+def prep_command(c, info, attempt, sub, *, cache=None):
+    cache = cache or paths(c)[0] / "templateflow"
     write_json(attempt / "filters.json", FILTERS, exclusive=True)
     for d in ("scratch", "fmriprep", "mpl"):
         (attempt / d).mkdir()
@@ -179,7 +180,7 @@ def prep_command(c, info, attempt, sub):
     for binding in (f"{attempt / 'bids'}:/data:ro", f"{attempt / 'filters.json'}:/filters.json:ro",
                     f"{attempt / 'fmriprep'}:/out", f"{attempt / 'freesurfer'}:/fs",
                     f"{attempt / 'scratch'}:/scratch", f"{attempt / 'mpl'}:/opt/mplconfigdir",
-                    f"{paths(c)[0] / 'templateflow'}:/opt/templateflow", f"{info['licenses']}:/opts:ro"):
+                    f"{cache}:/opt/templateflow", f"{info['licenses']}:/opts:ro"):
         cmd.extend(["--bind", binding])
     return cmd + ["--env", "TEMPLATEFLOW_HOME=/opt/templateflow", "--env", "MPLCONFIGDIR=/opt/mplconfigdir",
                   c["container"], "/data", "/out", "participant", "--participant-label", sub,
@@ -227,13 +228,13 @@ def prepare(c, attempt, target, event, frozen):
                            dataset="rf1", session=ses, tr=TR, method=CORRECTION, supplement=SUPPLEMENT)
 
 
-def recover(c, info, target, frozen):
+def recover(c, info, target, frozen, *, parallel_root=None):
     sub, ses, task = target
     name = stem(*target)
     _, policies, prior = policy(c, *target)
     iqm = mriqc(c, *target, prior)
     sources = [*frozen, *policies, stamp(iqm)]
-    unit = paths(c)[0] / name
+    unit = (parallel_root or paths(c)[0]) / name
     unit.mkdir(exist_ok=True)
     require(not unit.is_symlink(), "Unexpected RF1 run link")
     done = unit / "complete.json"
@@ -247,7 +248,7 @@ def recover(c, info, target, frozen):
     attempt = Path(tempfile.mkdtemp(prefix="attempt-", dir=unit))
     print(now(), name, attempt, flush=True)
     event = stage(c, attempt, target)
-    argv = prep_command(c, info, attempt, sub)
+    argv = prep_command(c, info, attempt, sub, cache=parallel_root / "templateflow" if parallel_root else None)
     command(argv, attempt / "fmriprep.log", cwd=attempt)
     verify(sources + [info["image"]])
     spec = read(attempt / "inputs.json")
@@ -255,7 +256,7 @@ def recover(c, info, target, frozen):
     write_json(attempt / "preprocessing.json", dict(command=argv, container=info, completed=now(),
                target=name, correction=CORRECTION), exclusive=True)
     prepare(c, attempt, target, event, sources)
-    jobs = common.fits(attempt, sub, task, execute=True, **kwargs)
+    jobs = common.fits(attempt, sub, task, execute=True, seed_workers=4 if parallel_root else 1, **kwargs)
     write_json(done, {"attempt": attempt.name, "plans": [stamp(attempt / plan / "plan.json")
                for plan in ("activation", "ppi")]}, exclusive=True)
     return jobs

@@ -31,6 +31,44 @@ tail -n 10 work/github-chloe-status/publisher.log
 
 The launcher extracts code into separate directories under `work/`. The recovery worker keeps its original code revision on retries. It runs one task at a time with four processes, two OpenMP threads, no explicit memory limit and a private copy of the TemplateFlow cache. SyN may require additional templates.
 
+## Parallel processing alongside the original workers
+
+Use this once from Linux2 while the standard workers are running. Leave both running.
+The helper takes a snapshot of up to four pending runs across both studies. It skips
+anything with a run folder or a previous status. It uses the existing virtual
+environment and a separate code snapshot. It does not change either worker's code,
+locks, state, or study package.
+
+```bash
+cd /ZPOOL/data/projects/istart-ds004920 &&
+git fetch origin main &&
+revision=$(git rev-parse FETCH_HEAD) &&
+git show "$revision:code/start_parallel_recovery.sh" > work/start_parallel_recovery.sh &&
+bash work/start_parallel_recovery.sh "$revision" launch
+```
+
+Wait for the parallel controller PID before disconnecting. Each helper has its own
+TemplateFlow cache, attempt, and scratch space. RF1 also has private FreeSurfer
+files. With both original workers and four helpers, at most six fMRIPrep runs
+can overlap, each with four processes and two OpenMP threads. After activation,
+each helper can run four of its six single-threaded seed models at a time.
+Check available memory and free space on the host when scheduling other work.
+
+See `work/chloe-parallel/status.json` locally and `status/linux2/parallel-recovery.json`
+on GitHub after its first push. The helper reports only the study, target, progress,
+code revision and timestamps. Its log at `work/chloe-parallel/controller.log` lists
+the private directories containing each `run.log`. Publication failures do not stop
+computation.
+
+**Ready for worker** means the helper put a fully checked run into the queue. The
+original worker will recheck it in order, so the main study report may still say
+pending in the meantime. **Original worker** means the helper stepped aside.
+If the original worker reached the same task first, some computation can overlap.
+The helper never replaces an existing directory. A failed helper leaves the
+original job in charge. Keep all work directories and snapshots. The plans refer
+to their original paths, including a private symbolic link to each accepted run.
+Only the original workers can verify and release their respective supplements.
+
 ## Check progress
 
 ```bash

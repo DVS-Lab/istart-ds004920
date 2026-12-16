@@ -20,6 +20,8 @@ bash work/start_rf1_recovery.sh "$revision" launch
 
 Wait for the RF1 recovery and publisher process IDs before disconnecting. You can leave the iSTART job running. RF1 uses the original L1 virtual environment and a separate snapshot under `work/chloe-rf1-code-<commit>`. It processes one RF1 task at a time with four processes and two OpenMP threads. The new launcher never switches the production checkout. Each retry keeps the RF1 analysis revision recorded at first launch.
 
+While the original workers are running, the [parallel launch instructions](CHLOE_RECOVERY.md#parallel-processing-alongside-the-original-workers) cover pending tasks across both studies. Run that block only once for both studies.
+
 ## Follow progress
 
 After the first successful push, open [rf1-recovery.json](../status/linux2/rf1-recovery.json) on main. The detached publisher pushes immediately, then every five minutes during recovery and once at the end. It uses its own Git index and updates only the RF1 recovery report. The shared main branch also receives independent updates from the iSTART publisher.

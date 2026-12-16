@@ -84,7 +84,8 @@ def cohort(project):
     return c
 
 
-def test_recovery_and_retry(cohort, simulated_commands, monkeypatch):
+@pytest.mark.parametrize("parallel", [False, True])
+def test_recovery_and_retry(cohort, simulated_commands, monkeypatch, parallel):
     c = cohort
     work, primary, dest = rf.paths(c)
     root = Path(c["rf1_root"])
@@ -124,17 +125,32 @@ def test_recovery_and_retry(cohort, simulated_commands, monkeypatch):
         frame.to_csv(conf, sep="\t", index=False)
         metadata(conf)
         (visit / "figures").mkdir()
-        method = "None" if len(calls) == 2 else "FMB (fieldmap-based) - directly measured B0 map"
+        fail = target == rf.TARGETS[1] and calls.count(name) == 1
+        method = "None" if fail else "FMB (fieldmap-based) - directly measured B0 map"
         (visit / "figures" / (name + "_part-mag_desc-summary_bold.html")).write_text(
             f"<li>Susceptibility distortion correction: {method}</li>")
     monkeypatch.setattr(rf, "command", prepare)
+    expected = [rf.stem(*t) for t in rf.TARGETS]
+    if parallel:
+        import parallel_recovery as helper
+        from harmonized.common import lock
+        unit = expected.pop()
+        expected.insert(0, unit)
+        private = work / "parallel-test"
+        private.mkdir()
+        (work / "templateflow").mkdir()
+        write_json(work / "state.json", dict(status="running", runs={rf.stem(*rf.TARGETS[1]): "running"}))
+        with lock(work / "worker.lock"):
+            assert helper.compute(c, "rf1", unit, rf.TARGETS[-1], private) == "ready for worker"
+            assert not helper.eligible(c, "rf1", unit)
+        assert (private / unit).resolve() == (work / unit).resolve()
     with pytest.raises(ValueError, match="Incomplete recovery"):
         rf.worker(c)
     state = rf.read(work / "state.json")
     assert list(state["runs"].values()).count("verified fits") == 2, state
     assert len(calls) == 3 and not dest.exists()
     rf.worker(c)
-    assert calls == [rf.stem(*t) for t in rf.TARGETS] + [rf.stem(*rf.TARGETS[1])]
+    assert calls == expected + [rf.stem(*rf.TARGETS[1])]
     assert len([a for a in simulated_commands if a[0] == "feat"]) == 21
     assert not any("resample_to_rf1_grid" in " ".join(a) for a in simulated_commands)
     assert all(stamp(p, full=True) == rec for p, rec in protected.items())
