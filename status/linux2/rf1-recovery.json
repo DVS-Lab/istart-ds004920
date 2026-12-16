@@ -21,13 +21,13 @@
       "status": "running",
       "attempts": 1,
       "stage": "fmriprep",
-      "fmriprep_log_updated_utc": "2026-12-16T04:08:48.078127+00:00",
+      "fmriprep_log_updated_utc": "2026-12-16T04:30:42.029449+00:00",
       "ppi_receipts": 0
     }
   ],
   "package_verified": false,
   "updated_utc": "2026-12-16T02:47:38.031643+00:00",
   "recovery_revision": "73515254f3a84827ac2b5d91d17f1615a43a75f6",
-  "collected_utc": "2026-12-16T04:25:44.589801+00:00",
+  "collected_utc": "2026-12-16T04:30:46.350512+00:00",
   "interval_seconds": 300
 }
